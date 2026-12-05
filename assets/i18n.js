@@ -21,8 +21,9 @@
     const q = new URLSearchParams(location.search).get("lang");
     if (CODES.includes(q)) return q;
     try { const s = localStorage.getItem("ak_lang"); if (CODES.includes(s)) return s; } catch {}
-    const nav = (navigator.language || "de").slice(0, 2).toLowerCase();
-    return CODES.includes(nav) ? nav : "de";
+    // German is the shop's primary language. Visitors can still choose and
+    // keep another language with the selector or an explicit ?lang=xx URL.
+    return "de";
   }
   let lang = pick();
 
