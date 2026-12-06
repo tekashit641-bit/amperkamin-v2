@@ -163,6 +163,14 @@ summary::after{color:var(--orange)}
 .payment-logo--google{font-size:12px;letter-spacing:-.05em}
 .payment-logo--klarna{background:#ffb3d9;border-color:#ffb3d9;font-size:12px}
 .payment-logo--bank{font-size:11px;letter-spacing:-.03em}
+.pd__payments{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:16px}
+.pd__payments-label{flex-basis:100%;color:var(--muted);font-size:.76rem;font-weight:600}
+.pd__payments .payment-logo{height:30px;min-width:48px;padding:0 7px;border-radius:7px;font-size:11px}
+.pd__payments .payment-logo--mastercard{min-width:48px}
+.pd__payments .payment-logo--mastercard::before,.pd__payments .payment-logo--mastercard::after{width:15px;height:15px}
+.pd__payments .payment-logo--visa{font-size:13px}
+.pd__payments .payment-logo--apple,.pd__payments .payment-logo--google{font-size:10px}
+.pd__payments .payment-logo--bank{font-size:9px}
 .footer .footer__in{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:32px;padding:44px 0 36px}
 .footer h3{font-family:var(--sans);font-size:.95rem;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none;margin:0 0 14px}
 .footer a:not(.logo){color:var(--muted);font-size:.88rem;text-decoration:none;display:block;padding:4px 0}

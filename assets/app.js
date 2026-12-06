@@ -253,6 +253,15 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Sichere Bezahlung</b>Verschlüsselte Übertragung Ihrer Daten</span></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span><b>Fragen?</b><a href="tel:+491784322763">+49 178 4322763</a></span></li>
         </ul>
+        ${p.request ? "" : `<div class="pd__payments" aria-label="Akzeptierte Zahlungsmethoden">
+          <span class="pd__payments-label">Zahlungsarten:</span>
+          <span class="payment-logo payment-logo--visa" aria-label="Visa">VISA</span>
+          <span class="payment-logo payment-logo--mastercard" aria-label="Mastercard"></span>
+          <span class="payment-logo payment-logo--apple" aria-label="Apple Pay"> Pay</span>
+          <span class="payment-logo payment-logo--google" aria-label="Google Pay">G Pay</span>
+          <span class="payment-logo payment-logo--klarna" aria-label="Klarna">Klarna.</span>
+          <span class="payment-logo payment-logo--bank" aria-label="Banküberweisung">Überweisung</span>
+        </div>`}
       </div>`;
     $("#specs").innerHTML = p.specs.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("") +
       `<tr><th scope="row">Preis</th><td>${p.from ? "ab " : ""}${eur(p.price)} inkl. MwSt.</td></tr>`;
