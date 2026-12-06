@@ -14,6 +14,103 @@
   const slug = url => url.replace(/\/$/, "").split("/").pop();
   const imgOf = p => !p.img ? "assets/img/design/pellets.jpg" : p.img.includes("/") ? p.img : `assets/img/produkte/${encodeURIComponent(p.img)}`;
   const link = p => `produkt.html?id=${encodeURIComponent(p.id)}`;
+  const SITE_URL = "https://www.holzpellets-amperkamin.de/";
+  const DEFAULT_SOCIAL_IMAGE = new URL("assets/img/logo-amperkamin-client.png", SITE_URL).href;
+
+  function setNamedMeta(name, content) {
+    let el = document.querySelector(`meta[name="${name}"]`);
+    if (!el) { el = document.createElement("meta"); el.name = name; document.head.appendChild(el); }
+    el.content = content;
+  }
+  function setPropertyMeta(property, content) {
+    let el = document.querySelector(`meta[property="${property}"]`);
+    if (!el) { el = document.createElement("meta"); el.setAttribute("property", property); document.head.appendChild(el); }
+    el.content = content;
+  }
+  function setCanonical(href) {
+    let el = document.querySelector('link[rel="canonical"]');
+    if (!el) { el = document.createElement("link"); el.rel = "canonical"; document.head.appendChild(el); }
+    el.href = href;
+  }
+  function setPageSEO({ title, description, canonical, type = "website", image = DEFAULT_SOCIAL_IMAGE }) {
+    document.title = title;
+    setNamedMeta("description", description.slice(0, 190));
+    setCanonical(canonical);
+    setPropertyMeta("og:type", type);
+    setPropertyMeta("og:site_name", "AMPERKAMIN");
+    setPropertyMeta("og:locale", "de_DE");
+    setPropertyMeta("og:title", title);
+    setPropertyMeta("og:description", description.slice(0, 190));
+    setPropertyMeta("og:url", canonical);
+    setPropertyMeta("og:image", image);
+    setNamedMeta("twitter:card", "summary_large_image");
+    setNamedMeta("twitter:title", title);
+    setNamedMeta("twitter:description", description.slice(0, 190));
+    setNamedMeta("twitter:image", image);
+  }
+  function setJsonLd(id, value) {
+    let el = document.getElementById(id);
+    if (!value) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("script"); el.id = id; el.type = "application/ld+json"; document.head.appendChild(el); }
+    el.textContent = JSON.stringify(value).replace(/</g, "\\u003c");
+  }
+
+  const SHOP_SEO = {
+    all: {
+      heading: "Holzpellets, Brennholz und Briketts kaufen",
+      title: "Brennholz, Pellets & Briketts kaufen | AMPERKAMIN",
+      description: "Holzpellets, REKORD-Briketts und ofenfertiges Kaminholz online kaufen. Entdecken Sie unser Sortiment und bestellen Sie bequem auf Palette.",
+      lead: "Holzpellets, REKORD-Briketts und ofenfertiges Brennholz – online bestellt und per LKW geliefert."
+    },
+    holzpellets: {
+      heading: "Holzpellets auf Palette kaufen",
+      title: "Holzpellets auf Palette kaufen | AMPERKAMIN",
+      description: "Holzpellets online kaufen: Entdecken Sie Sackware auf Palette für Pelletöfen und Pelletheizungen. Preise inkl. MwSt. und bequeme Lieferung.",
+      lead: "Holzpellets als Sackware auf Palette – für Pelletöfen und Pelletheizungen."
+    },
+    briketts: {
+      heading: "REKORD Braunkohlebriketts kaufen",
+      title: "REKORD Braunkohlebriketts kaufen | AMPERKAMIN",
+      description: "REKORD Braunkohlebriketts online bestellen. Finden Sie Gebinde und Paletten für zugelassene Kaminöfen, Kachelöfen und Herde.",
+      lead: "REKORD-Briketts in praktischen Gebinden – für eine lang anhaltende, gleichmäßige Wärme."
+    },
+    kaminholz: {
+      heading: "Kaminholz und Brennholz kaufen",
+      title: "Kaminholz & Brennholz kaufen | AMPERKAMIN",
+      description: "Ofenfertiges Brennholz und Kaminholz auf Palette bestellen. Entdecken Sie unser Sortiment für gemütliche Wärme zu Hause.",
+      lead: "Ofenfertiges Brennholz auf Palette – bequem online bestellt und per LKW geliefert."
+    },
+    oefen: {
+      heading: "Kaminöfen und Holzherde entdecken",
+      title: "Kaminöfen & Holzherde | AMPERKAMIN",
+      description: "Entdecken Sie Kaminöfen, Pelletöfen und Küchenherde. Produktdetails und Preise online ansehen, ausgewählte Artikel direkt bestellen.",
+      lead: "Kaminöfen, Pelletöfen und Küchenherde für behagliche Wärme."
+    },
+    zubehoer: {
+      heading: "Pelletlagerung und Kaminzubehör",
+      title: "Pelletlagerung & Kaminzubehör | AMPERKAMIN",
+      description: "Praktisches Zubehör für die Lagerung von Holzpellets und Brennholz entdecken – von Pelletboxen bis zu weiterem Ofenzubehör.",
+      lead: "Praktische Lösungen für die Lagerung und Handhabung von Pellets und Brennholz."
+    },
+    werkzeug: {
+      heading: "Werkzeug für Brennholz und Holzarbeit",
+      title: "Werkzeug für Brennholz | AMPERKAMIN",
+      description: "Werkzeuge und Maschinen für die Brennholzarbeit entdecken – zum Sägen, Spalten und Vorbereiten von Holz.",
+      lead: "Werkzeuge und Maschinen rund um die Brennholzarbeit."
+    },
+    klima: {
+      heading: "Heizgeräte und Klimageräte entdecken",
+      title: "Heizgeräte & Klimageräte | AMPERKAMIN",
+      description: "Elektrische Heizgeräte und Klimageräte für angenehme Temperaturen zu jeder Jahreszeit entdecken.",
+      lead: "Geräte für angenehme Temperaturen zu jeder Jahreszeit."
+    },
+    rohholz: {
+      heading: "Rohholz nach Volumen kaufen",
+      title: "Rohholz nach Volumen kaufen | AMPERKAMIN",
+      description: "Rohes Stammholz nach Volumen entdecken. Informationen zu verfügbaren Holzarten und Angeboten erhalten Sie bei AMPERKAMIN.",
+      lead: "Rohes Stammholz, nach Volumen verkauft."
+    }
+  };
 
   const products = [...(window.CATALOGUE || []), ...(window.CATALOGUE_EXTRA || [])].map((p, i) => ({
     ...p,
@@ -198,6 +295,56 @@
     $("#grid").innerHTML = list.map(card).join("");
     $("#empty").hidden = list.length > 0;
     $("#resultInfo").textContent = list.length + (list.length === 1 ? " Produkt" : " Produkte");
+    updateShopUrl();
+    updateShopSEO(list);
+  }
+  function updateShopUrl() {
+    const url = new URL(location.href);
+    if (state.cat === "all") url.searchParams.delete("cat"); else url.searchParams.set("cat", state.cat);
+    if (state.q.trim()) url.searchParams.set("q", state.q.trim()); else url.searchParams.delete("q");
+    history.replaceState(history.state, "", url);
+  }
+  function updateShopSEO(list) {
+    const seo = SHOP_SEO[state.cat] || SHOP_SEO.all;
+    const canonical = new URL("shop.html", SITE_URL);
+    if (state.cat !== "all") canonical.searchParams.set("cat", state.cat);
+    const searching = Boolean(state.q.trim());
+    if (searching) {
+      setNamedMeta("robots", "noindex,follow");
+    } else {
+      document.querySelector('meta[name="robots"]')?.remove();
+    }
+    const heading = $("#shopHeading");
+    const lead = document.querySelector(".pagehead .lead");
+    if (heading) heading.textContent = searching ? "Suchergebnisse im AMPERKAMIN Shop" : seo.heading;
+    if (lead) lead.textContent = searching
+      ? `Suchergebnisse für „${state.q.trim()}“ im Sortiment von AMPERKAMIN.`
+      : seo.lead;
+    const title = searching ? `Suchergebnisse für ${state.q.trim()} | AMPERKAMIN` : seo.title;
+    const description = searching
+      ? `Produkte passend zu „${state.q.trim()}“ im AMPERKAMIN Sortiment. Holzpellets, Brennholz und Briketts auf Palette.`
+      : seo.description;
+    setPageSEO({ title, description, canonical: canonical.href });
+    setJsonLd("shop-schema", searching ? null : {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": seo.heading,
+      "description": seo.description,
+      "url": canonical.href,
+      "inLanguage": "de-DE",
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": list.map((p, i) => ({ "@type": "ListItem", "position": i + 1, "url": new URL(link(p), SITE_URL).href }))
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Startseite", "item": SITE_URL },
+          { "@type": "ListItem", "position": 2, "name": "Shop", "item": new URL("shop.html", SITE_URL).href },
+          ...(state.cat === "all" ? [] : [{ "@type": "ListItem", "position": 3, "name": seo.heading, "item": canonical.href }])
+        ]
+      }
+    });
   }
   function setCat(cat) {
     state.cat = cat;
@@ -224,7 +371,42 @@
   // ---------- Product page ----------
   function renderProduct() {
     const p = byId(params.get("id")) || products[0];
-    document.title = `${p.title} – AMPERKAMIN`;
+    const productUrl = new URL(link(p), SITE_URL).href;
+    const productImage = new URL(imgOf(p), SITE_URL).href;
+    const productText = p.desc || CAT_TEXT[p.cat] || "Produkt aus dem Sortiment von AMPERKAMIN.";
+    const productDescription = `${p.title}: ${productText}${p.meta ? ` ${p.meta}.` : ""} Lieferung auf Palette.`;
+    const productTitle = `${p.title} | AMPERKAMIN`;
+    setPageSEO({ title: productTitle, description: productDescription, canonical: productUrl, type: "product", image: productImage });
+    if (p.example) setNamedMeta("robots", "noindex,follow");
+    else document.querySelector('meta[name="robots"]')?.remove();
+    const productSchema = p.example ? null : {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": p.title,
+      "description": productDescription,
+      "image": [productImage],
+      "category": CAT_LABEL[p.cat] || p.cat,
+      "url": productUrl,
+      ...(!p.request && !p.from ? { "offers": {
+        "@type": "Offer",
+        "url": productUrl,
+        "price": Number(p.price).toFixed(2),
+        "priceCurrency": "EUR",
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition"
+      } } : {})
+    };
+    setJsonLd("product-schema", productSchema);
+    setJsonLd("product-breadcrumb-schema", p.example ? null : {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Startseite", "item": SITE_URL },
+        { "@type": "ListItem", "position": 2, "name": "Shop", "item": new URL("shop.html", SITE_URL).href },
+        { "@type": "ListItem", "position": 3, "name": CAT_LABEL[p.cat] || p.cat, "item": new URL(`shop.html?cat=${encodeURIComponent(p.cat)}`, SITE_URL).href },
+        { "@type": "ListItem", "position": 4, "name": p.title, "item": productUrl }
+      ]
+    });
     $("#crumbCat").textContent = CAT_LABEL[p.cat];
     $("#crumbCat").href = `shop.html?cat=${p.cat}`;
     $("#crumbTitle").textContent = p.title;
