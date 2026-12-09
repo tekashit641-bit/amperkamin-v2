@@ -57,9 +57,11 @@
       <p>Ihr Angebot (PDF) wurde heruntergeladen und Ihr E-Mail-Programm öffnet sich mit einer vorbereiteten Nachricht.</p>
       <ol>
         <li>Hängen Sie das heruntergeladene Angebot an die E-Mail an.</li>
-        <li>Senden Sie die Nachricht – wir antworten mit unserer Bankverbindung.</li>
+        <li data-nobank>Senden Sie die Nachricht – wir antworten mit unserer Bankverbindung.</li>
+        <li data-bank hidden>Senden Sie die Nachricht und überweisen Sie den Gesamtbetrag auf unser Konto.</li>
         <li>Nach Zahlungseingang stimmen wir den Liefertermin mit Ihnen ab.</li>
       </ol>
+      <div class="bankbox" id="doneBank" hidden></div>
       <p class="muted small">Ihr E-Mail-Programm hat sich nicht geöffnet? Schreiben Sie uns an <a class="shop-mail" href="mailto:de.kontakt@amperkamin.com">de.kontakt@amperkamin.com</a> und hängen Sie Ihr Angebot an.</p>
       <button class="btn btn--ghost" type="button" id="quoteAgain">Angebot erneut herunterladen</button>
     </div>
@@ -127,14 +129,17 @@
       </fieldset>
       <fieldset>
         <legend>Zahlungsart</legend>
-        <label class="payopt">
-          <input type="radio" name="zahlung" value="online" checked>
+        <!-- Online payment (Stripe): turned off for now – set onlinePayment: true in assets/shop-config.js to show it again -->
+        <label class="payopt" hidden>
+          <input type="radio" name="zahlung" value="online">
           <span class="payopt__text"><b>Online bezahlen</b><small>Sicher über Stripe – die verfügbaren Zahlungsmittel werden im nächsten Schritt angezeigt.</small>
             <span class="paylogos" aria-label="Zahlungsmittel"><span class="payment-logo payment-logo--visa" aria-label="Visa">VISA</span><span class="payment-logo payment-logo--mastercard" aria-label="Mastercard"></span><span class="payment-logo payment-logo--apple" aria-label="Apple Pay"> Pay</span><span class="payment-logo payment-logo--google" aria-label="Google Pay">G Pay</span><span class="payment-logo payment-logo--klarna" aria-label="Klarna">Klarna.</span></span></span>
         </label>
         <label class="payopt">
-          <input type="radio" name="zahlung" value="ueberweisung">
-          <span class="payopt__text"><b>Banküberweisung</b><small>Sie erhalten Ihr Angebot als PDF. Unsere Bankverbindung senden wir Ihnen per E-Mail; die Lieferung erfolgt nach Zahlungseingang.</small></span>
+          <input type="radio" name="zahlung" value="ueberweisung" checked>
+          <span class="payopt__text"><b>Banküberweisung</b>
+            <small data-nobank>Sie erhalten Ihr Angebot als PDF. Unsere Bankverbindung senden wir Ihnen per E-Mail; die Lieferung erfolgt nach Zahlungseingang.</small>
+            <small data-bank hidden>Sie erhalten Ihr Angebot als PDF mit unserer Bankverbindung. Die Lieferung erfolgt nach Zahlungseingang.</small></span>
         </label>
       </fieldset>
       <label class="check"><input type="checkbox" name="agb" required><span>Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> und die <a href="widerruf.html" target="_blank">Widerrufsbelehrung</a>. *</span></label>

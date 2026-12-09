@@ -553,10 +553,21 @@
     const t = s => (window.I18N ? I18N.t(s) : s);
     const showError = msg => { const err = $("#coError"); err.textContent = t(msg); err.hidden = false; err.scrollIntoView({ behavior: "smooth", block: "center" }); };
     document.querySelectorAll(".shop-mail").forEach(a => { a.href = "mailto:" + SHOP.email; a.textContent = SHOP.email; });
-    if (!SHOP.onlinePayment) {
-      co.querySelector('input[value="online"]').closest(".payopt").hidden = true;
-      co.querySelector('input[value="ueberweisung"]').checked = true;
+    // Online payment (Stripe) is hidden unless shop-config.js says onlinePayment: true
+    if (SHOP.onlinePayment) {
+      const online = co.querySelector('input[value="online"]');
+      online.closest(".payopt").hidden = false;
+      online.checked = true;
     }
+    // Bank details (shop-config.js → bank): shown on the quote, the PDF and the confirmation once filled in
+    const BANK = SHOP.bank && SHOP.bank.iban ? SHOP.bank : null;
+    document.querySelectorAll("[data-bank]").forEach(el => { el.hidden = !BANK; });
+    document.querySelectorAll("[data-nobank]").forEach(el => { el.hidden = !!BANK; });
+    const bankRows = o => BANK ? [
+      ["Kontoinhaber", BANK.holder], ["IBAN", BANK.iban], ["BIC", BANK.bic], ["Bank", BANK.bankName],
+      ["Verwendungszweck", o.ref], ["Betrag", eur(o.total)]
+    ].filter(r => r[1]) : [];
+    const bankHtml = o => BANK ? `<h3>Bankverbindung</h3><dl>${bankRows(o).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : "";
 
     function finish(ref, email, method) {
       $("#orderRef").textContent = ref;
@@ -564,6 +575,8 @@
       $("#orderMail").parentElement.hidden = method === "transfer" || !email;
       $("#doneOnline").hidden = method !== "online";
       $("#doneTransfer").hidden = method !== "transfer";
+      $("#doneBank").hidden = !(method === "transfer" && BANK && lastOrder);
+      if (!$("#doneBank").hidden) $("#doneBank").innerHTML = bankHtml(lastOrder);
       $("#payEmbed").hidden = true;
       cart = {}; save();
       $("#orderDone").hidden = false;
@@ -593,7 +606,7 @@
 
     // ----- Bank transfer: on-screen quote, PDF + pre-filled e-mail -----
     const QUOTE_TERMS = [
-      "Zahlung per Banküberweisung. Unsere Bankverbindung erhalten Sie per E-Mail.",
+      BANK ? "Zahlung per Banküberweisung auf das unten angegebene Konto." : "Zahlung per Banküberweisung. Unsere Bankverbindung erhalten Sie per E-Mail.",
       "Lieferung per LKW, in der Regel innerhalb von 4–7 Werktagen nach Zahlungseingang. Vor der Anlieferung stimmen wir den Termin mit Ihnen ab.",
       "Bitte geben Sie bei der Überweisung die Angebotsnummer als Verwendungszweck an."
     ];
@@ -620,6 +633,7 @@
         <p class="quote__small">Alle Preise inkl. gesetzl. MwSt. Die Lieferung ist kostenlos.</p>
         ${o.note ? `<p><span>Hinweise zur Lieferung</span>: ${esc(o.note)}</p>` : ""}
         <ul class="quote__terms">${QUOTE_TERMS.map(s => `<li>${s}</li>`).join("")}</ul>
+        ${BANK ? `<div class="bankbox">${bankHtml(o)}</div>` : ""}
         <p class="quote__legal">${SHOP.legal.map(esc).join("<br>")}</p>`;
     }
     function showQuote(o) {
@@ -636,10 +650,12 @@
         const img = new Image();
         img.onload = () => {
           try {
-            const c = document.createElement("canvas");
-            c.width = img.naturalWidth; c.height = img.naturalHeight;
-            c.getContext("2d").drawImage(img, 0, 0);
-            logoData = { url: c.toDataURL("image/png"), ratio: img.naturalHeight / img.naturalWidth };
+            // Scaled down and saved as JPEG on white so the PDF stays small
+            const c = document.createElement("canvas"), w = Math.min(600, img.naturalWidth);
+            c.width = w; c.height = Math.round(img.naturalHeight * w / img.naturalWidth);
+            const g = c.getContext("2d");
+            g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+            logoData = { url: c.toDataURL("image/jpeg", 0.88), ratio: img.naturalHeight / img.naturalWidth };
           } catch { logoData = false; }
           res(logoData);
         };
@@ -658,7 +674,7 @@
       const need = h => { if (y + h > 282) { doc.addPage(); y = 18; } };
       const para = (s, size, col, gap) => { const l = doc.splitTextToSize(s, R - L); need(l.length * size * 0.42 + gap); txt(l, L, y, 0, size, 0, col); y += l.length * size * 0.42 + gap; };
 
-      if (logo) doc.addImage(logo.url, "PNG", L, 12, 52, 52 * logo.ratio);
+      if (logo) doc.addImage(logo.url, "JPEG", L, 12, 52 * Math.min(1, 0.33 / logo.ratio), 52 * Math.min(1, 0.33 / logo.ratio) * logo.ratio);
       // Same content as the on-screen quote (quoteHtml)
       doc.setFillColor(243, 234, 220); doc.rect(120, 14, 75, 18, "F");
       txt(t("ANGEBOT"), 157.5, 26, { align: "center" }, 15, 1, 43);
@@ -695,6 +711,14 @@
       para(t("Alle Preise inkl. gesetzl. MwSt. Die Lieferung ist kostenlos."), 8.5, 90, 4);
       if (o.note) para(`${t("Hinweise zur Lieferung")}: ${o.note}`, 9, 40, 4);
       para(QUOTE_TERMS.map(t).join("\n"), 9, 40, 8);
+      if (BANK) {
+        const rows = bankRows(o);
+        need(12 + rows.length * 5.5);
+        doc.setFillColor(243, 234, 220); doc.rect(L, y - 4, R - L, 10 + rows.length * 5.5, "F");
+        txt(t("Bankverbindung"), L + 3, y + 1.5, 0, 10, 1);
+        rows.forEach(([k, v], i) => { txt(t(k), L + 3, y + 7.5 + i * 5.5, 0, 9.5); txt(String(v), L + 45, y + 7.5 + i * 5.5, 0, 9.5, 1); });
+        y += 14 + rows.length * 5.5;
+      }
       need(22);
       SHOP.legal.forEach((s, i) => txt(s, L, y + i * 4, 0, 7.5, 1, 90));
       return doc;
@@ -707,16 +731,16 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
     const MAIL = {
-      de: { s: "Bestellung per Überweisung – Angebot ", h: "Guten Tag,", b: "ich möchte meine Bestellung per Banküberweisung bezahlen. Bitte senden Sie mir Ihre Bankverbindung.", a: "Mein Angebot finden Sie im Anhang.", r: "Angebotsnummer", t: "Gesamtbetrag inkl. MwSt.", i: "Artikel", n: "Name", p: "Telefon", e: "E-Mail", d: "Lieferadresse", x: "Hinweise zur Lieferung", c: "Mit freundlichen Grüßen" },
-      fr: { s: "Commande par virement – Devis ", h: "Bonjour,", b: "Je souhaite régler ma commande par virement bancaire. Merci de m’envoyer vos coordonnées bancaires.", a: "Vous trouverez mon devis en pièce jointe.", r: "Référence du devis", t: "Montant total TTC", i: "Articles", n: "Nom", p: "Téléphone", e: "E-mail", d: "Adresse de livraison", x: "Indications de livraison", c: "Cordialement," },
-      en: { s: "Order by bank transfer – Quote ", h: "Hello,", b: "I would like to pay for my order by bank transfer. Please send me your bank details.", a: "Please find my quote attached.", r: "Quote number", t: "Total incl. VAT", i: "Items", n: "Name", p: "Phone", e: "E-mail", d: "Delivery address", x: "Delivery notes", c: "Kind regards," },
-      es: { s: "Pedido por transferencia – Presupuesto ", h: "Buenos días:", b: "Deseo pagar mi pedido por transferencia bancaria. Por favor, envíenme sus datos bancarios.", a: "Adjunto mi presupuesto.", r: "Número de presupuesto", t: "Importe total con IVA", i: "Artículos", n: "Nombre", p: "Teléfono", e: "Correo electrónico", d: "Dirección de entrega", x: "Indicaciones de entrega", c: "Atentamente," }
+      de: { s: "Bestellung per Überweisung – Angebot ", h: "Guten Tag,", bb: "hiermit bestelle ich die unten aufgeführten Artikel und bezahle per Banküberweisung auf Ihr Konto.", b: "ich möchte meine Bestellung per Banküberweisung bezahlen. Bitte senden Sie mir Ihre Bankverbindung.", a: "Mein Angebot finden Sie im Anhang.", r: "Angebotsnummer", t: "Gesamtbetrag inkl. MwSt.", i: "Artikel", n: "Name", p: "Telefon", e: "E-Mail", d: "Lieferadresse", x: "Hinweise zur Lieferung", c: "Mit freundlichen Grüßen" },
+      fr: { s: "Commande par virement – Devis ", h: "Bonjour,", bb: "Je commande les articles ci-dessous et je règle par virement sur votre compte.", b: "Je souhaite régler ma commande par virement bancaire. Merci de m’envoyer vos coordonnées bancaires.", a: "Vous trouverez mon devis en pièce jointe.", r: "Référence du devis", t: "Montant total TTC", i: "Articles", n: "Nom", p: "Téléphone", e: "E-mail", d: "Adresse de livraison", x: "Indications de livraison", c: "Cordialement," },
+      en: { s: "Order by bank transfer – Quote ", h: "Hello,", bb: "I hereby order the items below and will pay by bank transfer to your account.", b: "I would like to pay for my order by bank transfer. Please send me your bank details.", a: "Please find my quote attached.", r: "Quote number", t: "Total incl. VAT", i: "Items", n: "Name", p: "Phone", e: "E-mail", d: "Delivery address", x: "Delivery notes", c: "Kind regards," },
+      es: { s: "Pedido por transferencia – Presupuesto ", h: "Buenos días:", bb: "Por la presente pido los artículos indicados abajo y pagaré por transferencia a su cuenta.", b: "Deseo pagar mi pedido por transferencia bancaria. Por favor, envíenme sus datos bancarios.", a: "Adjunto mi presupuesto.", r: "Número de presupuesto", t: "Importe total con IVA", i: "Artículos", n: "Nombre", p: "Teléfono", e: "Correo electrónico", d: "Dirección de entrega", x: "Indicaciones de entrega", c: "Atentamente," }
     };
     async function payByTransfer(o) {
       try { await downloadQuote(o); }
       catch { toast(t("Das Angebot konnte nicht erstellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns.")); return; }
       const m = MAIL[window.I18N ? I18N.lang : "de"] || MAIL.de, sep = ": ";
-      const body = [m.h, "", m.b, "", m.a, "", m.r + sep + o.ref, m.t + sep + eur(o.total), "", m.i + ":"]
+      const body = [m.h, "", BANK ? m.bb : m.b, "", m.a, "", m.r + sep + o.ref, m.t + sep + eur(o.total), "", m.i + ":"]
         .concat(o.lines.map(l => `- ${l.qty} × ${t(l.title)} – ${eur(l.price * l.qty)}`))
         .concat(["", m.n + sep + o.name, m.p + sep + o.tel, m.e + sep + o.email, m.d + sep + [o.street, o.city, o.country].join(", ")])
         .concat(o.note ? [m.x + sep + o.note] : [])

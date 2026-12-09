@@ -100,6 +100,12 @@ h3{font-weight:700}
 .ptabs button.is-on{color:var(--ink);border-color:var(--orange)}
 .hgrid{grid-template-columns:repeat(4,1fr)}
 .hsec__more{margin:28px 0 0}
+/* Bank details (quote and confirmation) */
+.bankbox{background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:16px 18px;text-align:left}
+.bankbox h3{font-family:var(--sans);font-size:.95rem;margin:0 0 8px}
+.bankbox dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0;font-size:.9rem}
+.bankbox dt{color:var(--muted)} .bankbox dd{margin:0;font-weight:600;color:var(--ink);word-break:break-word}
+.transfer-steps .bankbox{margin:12px 0}
 
 /* Product cards: light grey, centred (like the original shop) */
 .grid{gap:0;border-top:1px solid #ececec;border-left:1px solid #ececec}

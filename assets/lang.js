@@ -516,6 +516,16 @@ window.LANG = {
     "Montag – Freitag 08:00 – 18:00 Uhr": ["Du lundi au vendredi, 8 h – 18 h", "Monday – Friday 8:00 am – 6:00 pm", "Lunes a viernes, 08:00 – 18:00 h"],
     "© 2026 AMPERKAMIN. Alle Rechte vorbehalten.": ["© 2026 AMPERKAMIN. Tous droits réservés.", "© 2026 AMPERKAMIN. All rights reserved.", "© 2026 AMPERKAMIN. Todos los derechos reservados."],
     "* Alle Preise inkl. gesetzl. MwSt., kostenlose Lieferung.": ["* Tous les prix TTC, livraison gratuite.", "* All prices incl. statutory VAT, free delivery.", "* Todos los precios con IVA incluido, envío gratuito."],
+    /* Bank transfer only */
+    "Zahlungsart:": ["Mode de paiement :", "Payment method:", "Método de pago:"],
+    "Sie erhalten Ihr Angebot als PDF mit unserer Bankverbindung. Die Lieferung erfolgt nach Zahlungseingang.": ["Vous recevez votre devis en PDF avec nos coordonnées bancaires. La livraison a lieu après réception du paiement.", "You receive your quote as a PDF with our bank details. Delivery takes place after receipt of payment.", "Recibes tu presupuesto en PDF con nuestros datos bancarios. La entrega se realiza tras recibir el pago."],
+    "Senden Sie die Nachricht und überweisen Sie den Gesamtbetrag auf unser Konto.": ["Envoyez le message et virez le montant total sur notre compte.", "Send the message and transfer the total amount to our account.", "Envía el mensaje y transfiere el importe total a nuestra cuenta."],
+    "Zahlung per Banküberweisung auf das unten angegebene Konto.": ["Paiement par virement sur le compte indiqué ci-dessous.", "Payment by bank transfer to the account below.", "Pago por transferencia a la cuenta indicada abajo."],
+    "Bankverbindung": ["Coordonnées bancaires", "Bank details", "Datos bancarios"],
+    "Kontoinhaber": ["Titulaire du compte", "Account holder", "Titular de la cuenta"],
+    "Bank": ["Banque", "Bank", "Banco"],
+    "Verwendungszweck": ["Référence du virement", "Payment reference", "Concepto"],
+    "Betrag": ["Montant", "Amount", "Importe"],
     /* PDF quote */
     "ANGEBOT": ["DEVIS", "QUOTE", "PRESUPUESTO"],
     "Angebotsnummer": ["Numéro de devis", "Quote number", "Número de presupuesto"],
